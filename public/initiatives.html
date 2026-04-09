@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Obzeon Initiatives — Build & Teach</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700;1,9..144,900&family=Bodoni+Moda:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c:#FBF5EB;
+  --ink:#160E03;
+  --o:#F05A14;
+  --o2:#FF8040;
+  --amber:#F5A623;
+  --g:#3D6B4F;
+  --g2:#6BBF82;
+  --sand:#E6D0AA;
+  --muted:#8C7A60;
+  --deep:#1A0C02;
+  --sage:#EDF3EE;
+  --grad-ink:radial-gradient(120% 120% at 20% 20%,rgba(240,90,20,.08),transparent),radial-gradient(90% 120% at 80% 10%,rgba(61,107,79,.14),transparent),linear-gradient(135deg,#0d0801 0%,#150c03 45%,#0d0801 100%);
+  --blur:18px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Cabinet Grotesk',sans-serif;
+  background:var(--ink);
+  color:var(--c);
+  overflow-x:hidden;
+  cursor:none;
+}
+/* noise */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.032;pointer-events:none;z-index:9000;
+}
+
+/* ─── CURSOR ─── */
+#cur{width:10px;height:10px;background:var(--o);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s;mix-blend-mode:screen}
+#cur2{width:40px;height:40px;border:1px solid rgba(240,90,20,.45);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+body.hov #cur{width:22px;height:22px;background:var(--o2)}
+body.hov #cur2{width:60px;height:60px;opacity:.6}
+
+/* ─── LOADER ─── */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:8000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;transition:opacity .7s,visibility .7s}
+#loader.done{opacity:0;visibility:hidden}
+.ll{font-family:'Fraunces',serif;font-weight:900;font-size:2.5rem;letter-spacing:-.03em;color:var(--c);opacity:0;animation:lup .6s .2s forwards}
+.ll span{color:var(--o)}
+.lb{width:160px;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;opacity:0;animation:lup .4s .5s forwards}
+.lb div{height:100%;background:linear-gradient(90deg,var(--o),var(--amber));animation:lbar 1.5s .6s cubic-bezier(.4,0,.2,1) forwards;width:0}
+@keyframes lup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lbar{to{width:100%}}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:22px 6%;display:flex;align-items:center;justify-content:space-between;transition:all .4s;background:transparent;backdrop-filter:blur(var(--blur))}
+nav::before{content:'';position:absolute;inset:12px 5%;border-radius:999px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);box-shadow:0 12px 40px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12);z-index:-1;}
+nav.s{padding:14px 6%;background:rgba(12,8,3,.6);}
+.nlogo{font-family:'Bodoni Moda',serif;font-weight:800;font-size:1.45rem;letter-spacing:-.03em;color:var(--c);text-decoration:none}
+.nlogo span{color:var(--o)}
+.nbreadcrumb{display:flex;align-items:center;gap:.7rem;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(251,245,235,.35)}
+.nbreadcrumb .sep{color:rgba(251,245,235,.15)}
+.nbreadcrumb .cur-page{color:var(--o)}
+.ncta{background:var(--o);color:#fff;padding:10px 22px;border-radius:100px;font-size:.78rem;font-weight:700;text-decoration:none;letter-spacing:.04em;transition:background .2s,transform .2s;box-shadow:0 0 20px rgba(240,90,20,.3)}
+.ncta:hover{background:#c44400;transform:scale(1.04)}
+.nav-progress{position:absolute;left:6%;right:6%;bottom:10px;height:2px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;}
+.nav-progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--o),var(--amber));transition:width .08s linear;}
+
+/* ─── HERO ─── */
+.hero{
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:140px 6% 80px;
+  position:relative;overflow:hidden;
+  gap:4rem;
+  background:var(--grad-ink);
+}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.orb1{width:800px;height:800px;top:-300px;right:-200px;background:radial-gradient(circle,rgba(240,90,20,.12),transparent 70%);animation:ob1 14s ease-in-out infinite}
+.orb2{width:600px;height:600px;bottom:-200px;left:-100px;background:radial-gradient(circle,rgba(61,107,79,.15),transparent 70%);animation:ob2 18s ease-in-out 3s infinite}
+@keyframes ob1{0%,100%{transform:scale(1) translate(0,0)}50%{transform:scale(1.1) translate(-30px,20px)}}
+@keyframes ob2{0%,100%{transform:scale(1)}50%{transform:scale(1.15) translate(20px,-30px)}}
+
+.hero-left{position:relative;z-index:2}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(240,90,20,.1);border:1px solid rgba(240,90,20,.2);
+  color:var(--o2);padding:7px 18px;border-radius:100px;
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  width:fit-content;margin-bottom:2rem;
+  opacity:0;animation:up .8s .1s forwards;
+}
+.ebdot{width:6px;height:6px;background:var(--o);border-radius:50%;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.hero h1{
+  font-family:'Fraunces',serif;font-weight:900;
+  font-size:clamp(3.2rem,6vw,6.5rem);
+  line-height:.95;letter-spacing:-.04em;
+}
+.hero h1 .ln{display:block;overflow:hidden}
+.hero h1 .ln span{display:block;transform:translateY(110%);animation:lnup .9s cubic-bezier(.16,1,.3,1) forwards}
+.hero h1 .ln:nth-child(1) span{animation-delay:.25s}
+.hero h1 .ln:nth-child(2) span{animation-delay:.38s}
+.hero h1 .ln:nth-child(3) span{animation-delay:.5s}
+.hero h1 em{font-style:italic;color:var(--o)}
+@keyframes lnup{to{transform:translateY(0)}}
+
+.hero-desc{
+  margin-top:1.8rem;max-width:460px;
+  color:rgba(251,245,235,.55);font-size:1.05rem;line-height:1.85;
+  opacity:0;animation:up .9s .65s forwards;
+}
+.hero-desc strong{color:var(--c);font-weight:700}
+
+.hero-actions{
+  margin-top:2.5rem;display:flex;gap:.8rem;flex-wrap:wrap;
+  opacity:0;animation:up .9s .8s forwards;
+}
+.btn-glow{
+  background:var(--o);color:#fff;padding:15px 32px;border-radius:100px;
+  font-size:.95rem;font-weight:700;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 4px 28px rgba(240,90,20,.35),inset 0 1px 0 rgba(255,255,255,.15);
+  position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;
+}
+.btn-glow::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,rgba(255,255,255,.2),transparent 60%)}
+.btn-glow:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(240,90,20,.5)}
+.btn-ghost{
+  background:transparent;color:rgba(251,245,235,.65);
+  padding:15px 32px;border-radius:100px;font-size:.95rem;font-weight:600;
+  text-decoration:none;border:1px solid rgba(251,245,235,.15);
+  transition:border-color .2s,color .2s,background .2s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-ghost:hover{border-color:rgba(251,245,235,.4);color:var(--c);background:rgba(251,245,235,.04)}
+
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* hero right — dual audience cards */
+.hero-right{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;gap:1rem;
+  opacity:0;animation:up .9s .9s forwards;
+}
+.aud-card{
+  border-radius:24px;padding:2rem 2.2rem;
+  border:1px solid rgba(251,245,235,.07);
+  transition:all .3s;cursor:default;position:relative;overflow:hidden;
+}
+.aud-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  border-radius:4px 0 0 4px;transition:opacity .3s;
+}
+.aud-card:hover{transform:translateX(8px)}
+.aud-card.student{background:rgba(61,107,79,.08);border-color:rgba(107,191,130,.12)}
+.aud-card.student::before{background:linear-gradient(to bottom,var(--g),var(--g2));opacity:.6}
+.aud-card.student:hover{background:rgba(61,107,79,.13);border-color:rgba(107,191,130,.25)}
+.aud-card.client{background:rgba(240,90,20,.07);border-color:rgba(240,90,20,.12)}
+.aud-card.client::before{background:linear-gradient(to bottom,var(--o),var(--amber));opacity:.6}
+.aud-card.client:hover{background:rgba(240,90,20,.12);border-color:rgba(240,90,20,.25)}
+.aud-icon{font-size:1.8rem;margin-bottom:.8rem}
+.aud-title{font-family:'Fraunces',serif;font-weight:800;font-size:1.15rem;color:var(--c);margin-bottom:.4rem}
+.aud-desc{font-size:.88rem;color:rgba(251,245,235,.5);line-height:1.6}
+.aud-tag{
+  display:inline-block;margin-top:.8rem;
+  font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 12px;border-radius:100px;
+}
+.aud-card.student .aud-tag{background:rgba(107,191,130,.15);color:var(--g2)}
+.aud-card.client .aud-tag{background:rgba(240,90,20,.15);color:var(--o2)}
+
+.hero-connector{
+  display:flex;align-items:center;gap:1rem;padding:.4rem 2.2rem;
+  color:rgba(251,245,235,.25);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+}
+.hero-connector::before,.hero-connector::after{
+  content:'';flex:1;height:1px;background:rgba(251,245,235,.07);
+}
+
+/* ─── STATS STRIP ─── */
+.stats-strip{
+  background:var(--c);color:var(--ink);
+  padding:60px 6%;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2rem;position:relative;overflow:hidden;
+}
+.stats-strip::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23160E03' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.stat-item{position:relative;z-index:1;text-align:center;padding:1.5rem 1rem;border-radius:20px;transition:background .2s}
+.stat-item:hover{background:rgba(240,90,20,.04)}
+.stat-num{
+  font-family:'Fraunces',serif;font-weight:900;font-size:3.8rem;
+  line-height:1;letter-spacing:-.03em;color:var(--o);
+}
+.stat-num sup{font-size:2rem;vertical-align:top;margin-top:.4rem;display:inline-block}
+.stat-label{font-weight:700;font-size:.95rem;color:var(--ink);margin-top:.5rem}
+.stat-sub{font-size:.82rem;color:var(--muted);margin-top:.25rem;line-height:1.5}
+.stat-divider{width:1px;background:rgba(22,14,3,.08);margin:auto}
+
+/* ─── WHAT IS IT ─── */
+.what-sec{
+  padding:120px 6%;
+  position:relative;overflow:hidden;
+}
+.what-sec::before{
+  content:'BUILD & TEACH';
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Fraunces',serif;font-weight:900;font-size:14vw;
+  color:rgba(251,245,235,.02);pointer-events:none;letter-spacing:-.04em;
+  white-space:nowrap;
+}
+.what-header{text-align:center;max-width:780px;margin:0 auto 6rem}
+.stag{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--o);margin-bottom:1.4rem}
+.stag::before{content:'';width:24px;height:1px;background:var(--o)}
+.sh{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(2.2rem,4vw,3.8rem);line-height:1.05;letter-spacing:-.03em}
+.sh em{font-style:italic;color:var(--o)}
+.what-header p{color:rgba(251,245,235,.5);font-size:1.05rem;line-height:1.85;margin-top:1.2rem}
+
+/* dual column feature layout */
+.dual-col{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+
+.feature-stack{display:flex;flex-direction:column;gap:1.2rem}
+.feat-card{
+  background:rgba(251,245,235,.035);
+  border:1px solid rgba(251,245,235,.07);
+  border-radius:22px;padding:2rem;
+  transition:all .3s;cursor:default;
+  position:relative;overflow:hidden;
+}
+.feat-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 0% 50%,rgba(240,90,20,.08),transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover{border-color:rgba(240,90,20,.2);background:rgba(240,90,20,.04);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.feat-card:hover::after{opacity:1}
+.feat-top{display:flex;align-items:flex-start;gap:1.2rem;margin-bottom:1rem}
+.feat-icon{
+  width:46px;height:46px;border-radius:14px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  background:rgba(240,90,20,.1);border:1px solid rgba(240,90,20,.2);
+  transition:transform .3s,background .3s;
+}
+.feat-card:hover .feat-icon{transform:scale(1.1) rotate(-5deg);background:rgba(240,90,20,.2)}
+.feat-card h3{font-family:'Fraunces',serif;font-weight:800;font-size:1.15rem;color:var(--c);line-height:1.2}
+.feat-card p{font-size:.88rem;color:rgba(251,245,235,.5);line-height:1.7}
+.feat-card.green .feat-icon{background:rgba(61,107,79,.15);border-color:rgba(107,191,130,.2)}
+.feat-card.green:hover .feat-icon{background:rgba(61,107,79,.25)}
+.feat-card.green:hover{border-color:rgba(107,191,130,.25);background:rgba(61,107,79,.05)}
+.feat-card.green::after{background:radial-gradient(circle at 0% 50%,rgba(61,107,79,.1),transparent 60%)}
+
+/* right side — big visual card */
+.big-feature-card{
+  background:linear-gradient(145deg,rgba(240,90,20,.1) 0%,rgba(22,14,3,.4) 40%,rgba(61,107,79,.08) 100%);
+  border:1px solid rgba(251,245,235,.08);
+  border-radius:28px;padding:3rem;
+  position:sticky;top:120px;
+}
+.bf-label{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(240,90,20,.12);border:1px solid rgba(240,90,20,.2);
+  color:var(--o2);padding:5px 14px;border-radius:100px;
+  font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  margin-bottom:1.8rem;
+}
+.bf-title{font-family:'Fraunces',serif;font-weight:900;font-size:1.9rem;color:var(--c);line-height:1.15;letter-spacing:-.02em;margin-bottom:1.2rem}
+.bf-desc{color:rgba(251,245,235,.5);font-size:.92rem;line-height:1.8;margin-bottom:2rem}
+
+/* animated flow */
+.flow{display:flex;flex-direction:column;gap:0}
+.flow-step{
+  display:flex;gap:1.2rem;align-items:flex-start;
+  padding:1.1rem 0;
+  border-bottom:1px solid rgba(251,245,235,.06);
+  position:relative;
+}
+.flow-step:last-child{border-bottom:none}
+.flow-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:36px}
+.flow-num{
+  width:32px;height:32px;background:var(--o);color:#fff;
+  border-radius:50%;font-size:.78rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 2px 12px rgba(240,90,20,.4);
+}
+.flow-line{width:2px;flex:1;min-height:20px;margin:.4rem 0;
+  background:linear-gradient(to bottom,rgba(240,90,20,.3),transparent);
+}
+.flow-step:last-child .flow-line{display:none}
+.flow-body h4{font-weight:700;font-size:.95rem;color:var(--c);margin-bottom:3px}
+.flow-body p{font-size:.82rem;color:rgba(251,245,235,.45);line-height:1.6}
+.flow-arrow{
+  margin-top:1.5rem;display:flex;align-items:center;gap:.8rem;
+  font-size:.78rem;color:rgba(251,245,235,.3);letter-spacing:.05em;text-transform:uppercase;font-weight:600;
+}
+.flow-arrow-line{flex:1;height:1px;background:linear-gradient(to right,rgba(251,245,235,.1),transparent)}
+
+/* ─── WHO IS THIS FOR ─── */
+.for-sec{
+  background:var(--c);color:var(--ink);
+  padding:120px 6%;position:relative;overflow:hidden;
+}
+.for-sec::before{
+  content:'FOR';
+  position:absolute;right:-2%;top:50%;transform:translateY(-50%);
+  font-family:'Fraunces',serif;font-weight:900;font-size:28vw;
+  color:rgba(22,14,3,.04);pointer-events:none;letter-spacing:-.04em;
+}
+.for-header{max-width:600px;margin-bottom:4rem}
+.for-header .stag{color:var(--o)}
+.for-header .sh{color:var(--ink)}
+.for-header p{color:var(--muted);font-size:1.05rem;line-height:1.8;margin-top:1rem}
+.for-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+
+/* audience section cards */
+.for-card{
+  border-radius:28px;padding:0;overflow:hidden;
+  border:1.5px solid rgba(22,14,3,.08);
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+}
+.for-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(22,14,3,.12)}
+.for-card-top{
+  padding:3rem 3rem 2.5rem;
+  position:relative;overflow:hidden;
+}
+.for-card.student .for-card-top{background:linear-gradient(135deg,#1a2e20,#0d1a10)}
+.for-card.client .for-card-top{background:linear-gradient(135deg,#2e1a0d,#1a0d05)}
+.for-card-top::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(107,191,130,.15),transparent 70%);
+}
+.for-card.client .for-card-top::before{background:radial-gradient(circle,rgba(240,90,20,.15),transparent 70%)}
+.for-card-emoji{font-size:2.8rem;margin-bottom:1.2rem;display:block}
+.for-card-top h3{font-family:'Fraunces',serif;font-weight:900;font-size:1.8rem;color:#fff;line-height:1.1;letter-spacing:-.02em;margin-bottom:.8rem}
+.for-card-top p{color:rgba(255,255,255,.55);font-size:.93rem;line-height:1.75}
+.for-card-bottom{
+  padding:2rem 3rem;background:rgba(22,14,3,.03);
+  border-top:1.5px solid rgba(22,14,3,.06);
+}
+.for-list{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.for-list li{
+  display:flex;align-items:flex-start;gap:.8rem;
+  font-size:.9rem;color:var(--muted);line-height:1.6;
+}
+.for-check{
+  width:20px;height:20px;flex-shrink:0;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:.65rem;
+  margin-top:1px;font-weight:800;
+}
+.for-card.student .for-check{background:rgba(61,107,79,.15);border:1px solid rgba(107,191,130,.25);color:var(--g2)}
+.for-card.client .for-check{background:rgba(240,90,20,.1);border:1px solid rgba(240,90,20,.2);color:var(--o)}
+.for-cta{
+  margin-top:1.5rem;display:inline-flex;align-items:center;gap:6px;
+  font-size:.85rem;font-weight:700;text-decoration:none;
+  padding:10px 22px;border-radius:100px;transition:all .2s;
+}
+.for-card.student .for-cta{background:rgba(61,107,79,.12);color:var(--g);border:1px solid rgba(61,107,79,.2)}
+.for-card.student .for-cta:hover{background:var(--g);color:#fff}
+.for-card.client .for-cta{background:rgba(240,90,20,.08);color:var(--o);border:1px solid rgba(240,90,20,.15)}
+.for-card.client .for-cta:hover{background:var(--o);color:#fff}
+
+/* ─── IMPACT ─── */
+.impact-sec{
+  padding:120px 6%;
+  position:relative;overflow:hidden;
+}
+.impact-header{max-width:640px;margin-bottom:5rem}
+.impact-timeline{position:relative}
+.impact-timeline::before{
+  content:'';
+  position:absolute;left:50%;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--o),rgba(240,90,20,.1));
+  transform:translateX(-50%);
+  background-size:100% 220%;
+  animation:spine 8s linear infinite;
+}
+.impact-item{
+  display:grid;grid-template-columns:1fr 60px 1fr;
+  gap:2rem;align-items:center;margin-bottom:4rem;
+}
+.impact-item:last-child{margin-bottom:0}
+.impact-content{
+  background:rgba(251,245,235,.04);
+  border:1px solid rgba(251,245,235,.08);
+  border-radius:24px;padding:2.2rem;
+  transition:all .3s;
+}
+.impact-content:hover{background:rgba(251,245,235,.06);border-color:rgba(240,90,20,.2);transform:scale(1.02)}
+.impact-item.right .impact-content{order:3}
+.impact-item.right .impact-empty{order:1}
+.impact-dot{
+  width:48px;height:48px;background:var(--o);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:900;font-size:1rem;color:#fff;
+  box-shadow:0 0 0 8px rgba(240,90,20,.1),0 0 0 16px rgba(240,90,20,.05);
+  flex-shrink:0;justify-self:center;z-index:1;
+  transition:transform .3s;
+}
+.impact-content:hover ~ .impact-dot,
+.impact-dot:hover{transform:scale(1.15)}
+.impact-num{font-family:'Fraunces',serif;font-weight:900;font-size:2.4rem;color:var(--o);line-height:1;margin-bottom:.3rem;letter-spacing:-.02em}
+.impact-title{font-weight:800;font-size:1.05rem;color:var(--c);margin-bottom:.4rem}
+.impact-desc{font-size:.87rem;color:rgba(251,245,235,.45);line-height:1.65}
+.impact-empty{}
+
+@keyframes spine{
+  from{background-position:0 0;}
+  to{background-position:0 120%;}
+}
+
+/* ─── WHAT YOU GET ─── */
+.get-sec{
+  background:var(--c);color:var(--ink);
+  padding:120px 6%;
+}
+.get-header{max-width:600px;margin-bottom:4rem}
+.get-header .stag{color:var(--o)}
+.get-header .sh{color:var(--ink)}
+.get-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.get-col{display:flex;flex-direction:column;gap:1.2rem}
+.get-col-label{
+  font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:.5rem 0;margin-bottom:.3rem;
+  display:flex;align-items:center;gap:.8rem;color:var(--muted);
+}
+.get-col-label::after{content:'';flex:1;height:1px;background:rgba(22,14,3,.08)}
+.get-item{
+  display:flex;align-items:flex-start;gap:1rem;
+  padding:1.6rem;border-radius:18px;
+  background:rgba(22,14,3,.03);border:1.5px solid rgba(22,14,3,.07);
+  transition:all .25s;cursor:default;
+}
+.get-item:hover{background:rgba(240,90,20,.04);border-color:rgba(240,90,20,.2);transform:translateX(6px)}
+.get-icon{
+  width:40px;height:40px;flex-shrink:0;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  background:rgba(240,90,20,.08);border:1px solid rgba(240,90,20,.15);
+  transition:transform .25s,background .25s;
+}
+.get-item:hover .get-icon{transform:scale(1.1) rotate(-6deg);background:rgba(240,90,20,.15)}
+.get-col.green .get-icon{background:rgba(61,107,79,.1);border-color:rgba(107,191,130,.2)}
+.get-col.green .get-item:hover .get-icon{background:rgba(61,107,79,.18)}
+.get-col.green .get-item:hover{background:rgba(61,107,79,.04);border-color:rgba(107,191,130,.25)}
+.get-body h4{font-weight:800;font-size:.97rem;color:var(--ink);margin-bottom:3px}
+.get-body p{font-size:.84rem;color:var(--muted);line-height:1.6}
+
+/* ─── CTA ─── */
+.cta-sec{padding:80px 6% 120px;background:var(--ink)}
+.cta-inner{
+  background:linear-gradient(145deg,#220d00 0%,#1a1a2e 50%,#0d1a10 100%);
+  border-radius:36px;padding:100px 8%;
+  position:relative;overflow:hidden;
+  border:1px solid rgba(251,245,235,.06);
+}
+.cta-g1{position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:350px;background:radial-gradient(ellipse,rgba(240,90,20,.15),transparent 70%);pointer-events:none}
+.cta-g2{position:absolute;bottom:-80px;left:-80px;width:350px;height:350px;background:radial-gradient(circle,rgba(61,107,79,.15),transparent 70%);pointer-events:none}
+.cta-g3{position:absolute;bottom:-80px;right:-80px;width:350px;height:350px;background:radial-gradient(circle,rgba(245,166,35,.08),transparent 70%);pointer-events:none}
+
+.cta-split{
+  display:grid;grid-template-columns:1fr 1fr;gap:3rem;
+  align-items:start;position:relative;z-index:1;
+}
+.cta-left .sh{color:var(--c);font-size:clamp(2.2rem,4vw,3.8rem)}
+.cta-left>p{color:rgba(251,245,235,.45);font-size:1rem;margin-top:1.2rem;line-height:1.8;max-width:440px}
+.cta-cards{display:flex;flex-direction:column;gap:1rem}
+.cta-card{
+  background:rgba(251,245,235,.04);border:1px solid rgba(251,245,235,.08);
+  border-radius:20px;padding:1.8rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  transition:all .25s;
+}
+.cta-card:hover{background:rgba(251,245,235,.07);border-color:rgba(251,245,235,.15);transform:translateX(6px)}
+.cta-card-left h4{font-family:'Fraunces',serif;font-weight:800;font-size:1.05rem;color:var(--c);margin-bottom:3px}
+.cta-card-left p{font-size:.82rem;color:rgba(251,245,235,.4);line-height:1.5}
+.cta-card-btn{
+  flex-shrink:0;padding:10px 20px;border-radius:100px;
+  font-size:.8rem;font-weight:700;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:all .2s;
+}
+.cta-card-btn.orange{background:var(--o);color:#fff;box-shadow:0 2px 16px rgba(240,90,20,.35)}
+.cta-card-btn.orange:hover{background:#c44400}
+.cta-card-btn.green{background:var(--g);color:#fff;box-shadow:0 2px 16px rgba(61,107,79,.35)}
+.cta-card-btn.green:hover{background:#2d5c3f}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--deep);padding:60px 6% 0;
+  border-top:1px solid rgba(251,245,235,.05);
+}
+.ft{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;padding-bottom:50px;border-bottom:1px solid rgba(251,245,235,.05)}
+.flogo{font-family:'Fraunces',serif;font-weight:900;font-size:1.7rem;color:var(--c);letter-spacing:-.03em;text-decoration:none;display:block;margin-bottom:.8rem}
+.flogo span{color:var(--o)}
+.fbrand p{color:rgba(251,245,235,.3);font-size:.88rem;line-height:1.75;max-width:230px}
+.fcol h5{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(251,245,235,.25);margin-bottom:1.2rem}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.fcol a{text-decoration:none;color:rgba(251,245,235,.45);font-size:.88rem;transition:color .2s}
+.fcol a:hover{color:var(--c)}
+.fb{padding:22px 0;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:rgba(251,245,235,.2);flex-wrap:wrap;gap:.8rem}
+.fb a{color:var(--o);text-decoration:none}
+.hb{animation:hb 1.5s ease-in-out infinite;display:inline-block;color:var(--o)}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+/* ─── SCROLL REVEAL ─── */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1)}
+.rv.v{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}.rv.d4{transition-delay:.4s}
+.rv.left{transform:translateX(-24px)}
+.rv.right{transform:translateX(24px)}
+.rv.left.v,.rv.right.v{transform:none}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1024px){
+  .hero{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .dual-col{grid-template-columns:1fr}
+  .big-feature-card{position:static}
+  .for-grid,.get-grid,.cta-split{grid-template-columns:1fr}
+  .stats-strip{grid-template-columns:repeat(2,1fr)}
+  .stat-divider{display:none}
+  .impact-timeline::before{left:24px}
+  .impact-item{grid-template-columns:48px 1fr}
+  .impact-item.right .impact-content{order:2}
+  .impact-item.right .impact-empty{display:none}
+  .impact-item .impact-empty{display:none}
+  .impact-dot{justify-self:start}
+  .ft{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  nav .nbreadcrumb{display:none}
+  .stats-strip{grid-template-columns:1fr 1fr;gap:1rem;padding:40px 5%}
+  .for-card-bottom{padding:1.5rem 2rem}
+  .for-card-top{padding:2rem 2rem 1.5rem}
+  .ft{grid-template-columns:1fr}
+  .hero{padding:120px 5% 60px}
+  section{padding:80px 5%}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ll">Ob<span>z</span>eon</div>
+  <div class="lb"><div></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nlogo">Ob<span>z</span>eon</a>
+  <div class="nbreadcrumb">
+    <span>Home</span>
+    <span class="sep">›</span>
+    <span class="cur-page">Initiatives</span>
+  </div>
+  <a href="#apply" class="ncta">Get Involved ↗</a>
+  <div class="nav-progress"><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow"><span class="ebdot"></span> Obzeon Initiative — Est. with Purpose</div>
+    <h1>
+      <span class="ln"><span>We build</span></span>
+      <span class="ln"><span><em>websites.</em></span></span>
+      <span class="ln"><span>We build <em>people.</em></span></span>
+    </h1>
+    <p class="hero-desc">Every project we ship comes with a promise: <strong>a real student cohort learns exactly how we built it</strong> — live, hands-on, no classroom theory. Clients get quality work. Students get careers. Everyone wins.</p>
+    <div class="hero-actions">
+      <a href="#for-students" class="btn-glow">I'm a Student ↓</a>
+      <a href="#for-clients" class="btn-ghost">I Need a Website</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="aud-card student rv">
+      <div class="aud-icon">🎓</div>
+      <div class="aud-title">For Students</div>
+      <div class="aud-desc">Join a cohort, watch real projects get built from scratch, contribute code, and walk away with genuine portfolio experience — not tutorial projects.</div>
+      <span class="aud-tag">Free to Join</span>
+    </div>
+    <div class="hero-connector">and</div>
+    <div class="aud-card client rv d2">
+      <div class="aud-icon">🏢</div>
+      <div class="aud-title">For Organisations</div>
+      <div class="aud-desc">Get a professionally built website at an accessible price point. Startups, NGOs, companies and institutions — we work with all of you.</div>
+      <span class="aud-tag">Affordable Pricing</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item rv">
+    <div class="stat-num"><span data-count="2">0</span></div>
+    <div class="stat-label">Websites Shipped</div>
+    <div class="stat-sub">Real projects built and actively used by real clients</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item rv d1">
+    <div class="stat-num"><span data-count="2">0</span></div>
+    <div class="stat-label">Student Cohorts Trained</div>
+    <div class="stat-sub">Batches of students educated through live project work</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item rv d2">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Students We'll Reach</div>
+    <div class="stat-sub">Our ambition has no ceiling — this is just the beginning</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item rv d3">
+    <div class="stat-num"><span data-count="100">0</span><sup>%</sup></div>
+    <div class="stat-label">Real Projects Only</div>
+    <div class="stat-sub">Every cohort works on actual shipped work, not exercises</div>
+  </div>
+</div>
+
+<!-- WHAT IS IT -->
+<section class="what-sec">
+  <div class="what-header rv">
+    <div class="stag">The Initiative</div>
+    <h2 class="sh">One project.<br/><em>Two transformations.</em></h2>
+    <p>We paired up two things the world already needs — affordable web development for under-resourced organisations, and real-world learning opportunities for students — and built a model that delivers both simultaneously.</p>
+  </div>
+  <div class="dual-col">
+    <div class="feature-stack">
+      <div class="feat-card rv">
+        <div class="feat-top">
+          <div class="feat-icon">🏗️</div>
+          <h3>We actually ship the project</h3>
+        </div>
+        <p>This isn't a sandbox. Every website built under this initiative is a real deliverable — designed, developed, and handed off to a real client who uses it. No toy apps, no practice builds.</p>
+      </div>
+      <div class="feat-card rv d1">
+        <div class="feat-top">
+          <div class="feat-icon">📡</div>
+          <h3>Students learn by watching & doing</h3>
+        </div>
+        <p>Each project is paired with a student cohort. They attend live sessions, see every decision get made in real time, contribute to code, ask questions, and experience the full arc of a web project — from brief to browser.</p>
+      </div>
+      <div class="feat-card green rv d2">
+        <div class="feat-top">
+          <div class="feat-icon">💰</div>
+          <h3>Clients pay a fraction of market rate</h3>
+        </div>
+        <p>Because of our model, we're able to offer seriously reduced pricing to startups, NGOs, and small organisations. You get a high-quality website. We get to do more of what we love.</p>
+      </div>
+      <div class="feat-card green rv d3">
+        <div class="feat-top">
+          <div class="feat-icon">🔄</div>
+          <h3>The cycle repeats and grows</h3>
+        </div>
+        <p>Every project trains a new cohort. Every cohort raises our capacity. The more we build, the more we teach — and the better both sides get.</p>
+      </div>
+    </div>
+    <div class="rv d2">
+      <div class="big-feature-card">
+        <div class="bf-label">✦ How It Works</div>
+        <div class="bf-title">From brief to browser — with a class in the room.</div>
+        <div class="bf-desc">Here's exactly what happens when an organisation signs up for an Obzeon Initiative website.</div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+            <div class="flow-body"><h4>Client onboarding</h4><p>We understand the org's needs, goals, audience, and constraints. Just like any proper agency would.</p></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+            <div class="flow-body"><h4>Student cohort assembled</h4><p>A fresh batch of students signs up for this project's cohort — excited, curious, and ready to learn.</p></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+            <div class="flow-body"><h4>Live build sessions begin</h4><p>We build in the open. Every design choice, every code decision, every problem — explained live to the cohort.</p></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+            <div class="flow-body"><h4>Students contribute</h4><p>It's not just observation. Cohort members contribute components, review code, and take on real tasks.</p></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+            <div class="flow-body"><h4>Project shipped ✓</h4><p>The website is delivered. The client is happy. The cohort has portfolio work. Everyone walks away richer.</p></div>
+          </div>
+        </div>
+        <div class="flow-arrow"><span>And then we do it all over again</span><div class="flow-arrow-line"></div><span>↺</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IS THIS FOR -->
+<section class="for-sec">
+  <div class="for-header rv">
+    <div class="stag">Who It's For</div>
+    <h2 class="sh">Built for <em>two kinds</em><br/>of people.</h2>
+    <p>This initiative was designed with two audiences in mind from day one — not bolted together, but built as a single model that genuinely serves both.</p>
+  </div>
+  <div class="for-grid" id="for-students">
+    <div class="for-card student rv">
+      <div class="for-card-top">
+        <span class="for-card-emoji">🎓</span>
+        <h3>Students who want to learn by building</h3>
+        <p>If you've been watching tutorials but never shipped a real product, this is your on-ramp. We put you in the room where it happens.</p>
+      </div>
+      <div class="for-card-bottom" id="for-clients">
+        <ul class="for-list">
+          <li><span class="for-check">✓</span>Watch a real project get built from scratch, live</li>
+          <li><span class="for-check">✓</span>Contribute actual code to a shipped product</li>
+          <li><span class="for-check">✓</span>Add real-world project experience to your portfolio</li>
+          <li><span class="for-check">✓</span>Ask questions directly to the people building it</li>
+          <li><span class="for-check">✓</span>No fees, no gatekeeping — completely free to join</li>
+        </ul>
+        <a href="#apply" class="for-cta">Apply as a Student →</a>
+      </div>
+    </div>
+    <div class="for-card client rv d2">
+      <div class="for-card-top">
+        <span class="for-card-emoji">🏢</span>
+        <h3>Orgs that need a great website without the agency price</h3>
+        <p>Startups, NGOs, community organisations, small companies — you deserve a professional web presence. We make that accessible.</p>
+      </div>
+      <div class="for-card-bottom">
+        <ul class="for-list">
+          <li><span class="for-check">✓</span>Professionally designed and developed website</li>
+          <li><span class="for-check">✓</span>Seriously reduced pricing vs. traditional agencies</li>
+          <li><span class="for-check">✓</span>Built by the Obzeon team — not outsourced, not automated</li>
+          <li><span class="for-check">✓</span>Responsive, modern, and actually fast</li>
+          <li><span class="for-check">✓</span>You also contribute to real education in India</li>
+        </ul>
+        <a href="#apply" class="for-cta">Request a Website →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT TIMELINE -->
+<section class="impact-sec">
+  <div class="impact-header rv">
+    <div class="stag">The Journey So Far</div>
+    <h2 class="sh">Small numbers.<br/><em>Real impact.</em></h2>
+    <p style="color:rgba(251,245,235,.5);font-size:1rem;margin-top:1rem;line-height:1.8;max-width:500px">We've only just begun. But every step is deliberate, and every project has mattered to real people.</p>
+  </div>
+  <div class="impact-timeline">
+    <div class="impact-item rv">
+      <div class="impact-content">
+        <div class="impact-num">Project 01</div>
+        <div class="impact-title">First website shipped</div>
+        <div class="impact-desc">Our very first Build & Teach project. A website built for a real organisation, with our first cohort of students learning alongside. Proof that the model works.</div>
+      </div>
+      <div class="impact-dot">01</div>
+      <div class="impact-empty"></div>
+    </div>
+    <div class="impact-item right rv d1">
+      <div class="impact-empty"></div>
+      <div class="impact-dot">02</div>
+      <div class="impact-content">
+        <div class="impact-num">Project 02</div>
+        <div class="impact-title">Second website, second cohort</div>
+        <div class="impact-desc">We refined the process. A new client, a new batch of students — and with each iteration, a deeper understanding of how to make both the product and the education better.</div>
+      </div>
+    </div>
+    <div class="impact-item rv d2">
+      <div class="impact-content" style="border-style:dashed;border-color:rgba(240,90,20,.2);background:rgba(240,90,20,.03)">
+        <div class="impact-num" style="color:rgba(240,90,20,.5)">Project 03</div>
+        <div class="impact-title" style="color:rgba(251,245,235,.5)">This could be you</div>
+        <div class="impact-desc">We're actively looking for our next client project — and our next cohort of students. Could be a startup, an NGO, a community org. Could be you.</div>
+        <a href="#apply" style="display:inline-flex;align-items:center;gap:6px;margin-top:1rem;font-size:.83rem;font-weight:700;color:var(--o);text-decoration:none">Get involved ↗</a>
+      </div>
+      <div class="impact-dot" style="background:rgba(240,90,20,.3);box-shadow:none;font-size:.75rem">Next</div>
+      <div class="impact-empty"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT YOU GET -->
+<section class="get-sec">
+  <div class="get-header rv">
+    <div class="stag">What You Walk Away With</div>
+    <h2 class="sh">Every participant<br/>gains <em>something real.</em></h2>
+  </div>
+  <div class="get-grid">
+    <div class="get-col">
+      <div class="get-col-label">🎓 For Students</div>
+      <div class="get-item rv">
+        <div class="get-icon">💼</div>
+        <div class="get-body"><h4>Portfolio-ready project</h4><p>A real shipped website with a real client — something you can show in interviews that actually proves your skills.</p></div>
+      </div>
+      <div class="get-item rv d1">
+        <div class="get-icon">🧠</div>
+        <div class="get-body"><h4>Decision-making exposure</h4><p>You'll see why things get built the way they do. Not just the code — the reasoning, the tradeoffs, the reality.</p></div>
+      </div>
+      <div class="get-item rv d2">
+        <div class="get-icon">🤝</div>
+        <div class="get-body"><h4>Network & community</h4><p>You become part of an Obzeon cohort. A tight group of people who built something together — that bond lasts.</p></div>
+      </div>
+      <div class="get-item rv d3">
+        <div class="get-icon">🚀</div>
+        <div class="get-body"><h4>Confidence to ship</h4><p>There's a specific kind of confidence that only comes from having shipped real work. You'll have it.</p></div>
+      </div>
+    </div>
+    <div class="get-col green">
+      <div class="get-col-label">🏢 For Client Organisations</div>
+      <div class="get-item rv">
+        <div class="get-icon">🌐</div>
+        <div class="get-body"><h4>Professional website</h4><p>A modern, responsive, fast website built with genuine craft — not a template slapped together in an afternoon.</p></div>
+      </div>
+      <div class="get-item rv d1">
+        <div class="get-icon">💵</div>
+        <div class="get-body"><h4>Accessible pricing</h4><p>A fraction of what a traditional agency would charge. Quality doesn't have to cost the earth — and we prove that.</p></div>
+      </div>
+      <div class="get-item rv d2">
+        <div class="get-icon">🌱</div>
+        <div class="get-body"><h4>Social impact</h4><p>By working with us, you also fund real student education. Your website project trains real people for real careers.</p></div>
+      </div>
+      <div class="get-item rv d3">
+        <div class="get-icon">🔧</div>
+        <div class="get-body"><h4>Ongoing support</h4><p>We don't disappear after handoff. We care about the work we ship — and the people we ship it for.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / APPLY -->
+<section id="apply" class="cta-sec">
+  <div class="cta-inner rv">
+    <div class="cta-g1"></div>
+    <div class="cta-g2"></div>
+    <div class="cta-g3"></div>
+    <div class="cta-split">
+      <div class="cta-left">
+        <div class="stag" style="color:var(--amber)">Get Involved</div>
+        <h2 class="sh">Ready to be<br/>part of <em>this?</em></h2>
+        <p>Whether you want to learn, or you need a website — there's a place for you in the Obzeon initiative. Let's build something together.</p>
+      </div>
+      <div class="cta-cards">
+        <div class="cta-card rv d1">
+          <div class="cta-card-left">
+            <h4>I'm a Student</h4>
+            <p>Apply to join our next cohort — completely free</p>
+          </div>
+          <a href="mailto:students@obzeon.com" class="cta-card-btn green">Apply Now →</a>
+        </div>
+        <div class="cta-card rv d2">
+          <div class="cta-card-left">
+            <h4>I Need a Website</h4>
+            <p>Tell us about your organisation and what you need</p>
+          </div>
+          <a href="mailto:build@obzeon.com" class="cta-card-btn orange">Get a Quote →</a>
+        </div>
+        <div class="cta-card rv d3">
+          <div class="cta-card-left">
+            <h4>I Want to Know More</h4>
+            <p>Just curious? We love talking about what we do</p>
+          </div>
+          <a href="mailto:hello@obzeon.com" class="cta-card-btn" style="background:rgba(251,245,235,.08);color:var(--c);border:1px solid rgba(251,245,235,.12)">Say Hello →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div class="fbrand">
+      <a href="obzeon-v2.html" class="flogo">Ob<span>z</span>eon</a>
+      <p>Obsession. Zeal. Ambition.<br/>Building things that matter — the right way.</p>
+    </div>
+    <div class="fcol">
+      <h5>Company</h5>
+      <ul>
+        <li>      <a href="index.html#about">About Us</a></li>
+        <li><a href="#">Initiatives</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#apply">Contact</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h5>Products</h5>
+      <ul>
+        <li><a href="index.html#qratzo">Qratzo</a></li>
+        <li><a href="#">Web Projects</a></li>
+        <li><a href="#">Student Cohorts</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h5>Connect</h5>
+      <ul>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Twitter / X</a></li>
+        <li><a href="mailto:hello@obzeon.com">Email Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fb">
+    <span>© 2025 Obzeon Pvt Ltd. All rights reserved.</span>
+    <span>Made with <span class="hb">♥</span> in India 🇮🇳</span>
+  </div>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('loader').classList.add('done'),1900)});
+
+// CURSOR
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function a(){cur.style.cssText=`left:${mx}px;top:${my}px`;rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cur2.style.cssText=`left:${rx}px;top:${ry}px`;requestAnimationFrame(a)})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// NAV SCROLL
+const nav=document.getElementById('nav');
+const navProg=document.querySelector('.nav-progress span');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('s',scrollY>60);
+  const progress=Math.min(100,(scrollY/(document.body.scrollHeight-innerHeight))*100);
+  if(navProg) navProg.style.width=`${progress}%`;
+});
+
+// SCROLL REVEAL
+const rvs=document.querySelectorAll('.rv');
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v');ro.unobserve(x.target)}})},{threshold:.1});
+rvs.forEach(el=>ro.observe(el));
+
+// COUNT UP
+function countUp(el){
+  const t=parseInt(el.dataset.count);
+  if(!t)return;
+  let s=0;const d=1200;const step=Math.max(20,d/t);
+  const timer=setInterval(()=>{s++;el.textContent=s;if(s>=t)clearInterval(timer)},step);
+}
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const co=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){countUp(x.target);co.unobserve(x.target)}})},{threshold:.5});
+  co.observe(el);
+});
+
+// MAGNETIC BUTTONS
+document.querySelectorAll('.btn-glow,.cta-card-btn').forEach(btn=>{
+  btn.addEventListener('mousemove',e=>{
+    const r=btn.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    btn.style.transform=`translate(${x*.18}px,${y*.25}px) translateY(-3px) scale(1.02)`;
+  });
+  btn.addEventListener('mouseleave',()=>btn.style.transform='');
+});
+</script>
+</body>
+</html>
+
+
+
+
